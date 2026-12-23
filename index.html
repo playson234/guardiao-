@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Guardião do Arquivo</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;background:#05080c;font-family:'Anton','Impact',sans-serif}
+video{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover;transition:opacity .8s}
+#fala{opacity:0}
+.topbar{position:absolute;left:0;right:0;top:0;padding:34px 40px 22px;background:linear-gradient(#000e,#000b 70%,#0000);text-align:center}
+.t1{color:#e8a928;font-size:92px;letter-spacing:3px;line-height:1;text-shadow:0 4px 10px #000}
+.t2{color:#fff;font:700 34px 'DejaVu Serif',Georgia,serif;margin-top:10px;text-shadow:0 3px 8px #000}
+.goal{margin:20px auto 0;width:900px}
+.goal .lab{display:flex;justify-content:space-between;color:#fff;font-size:34px;letter-spacing:1px;text-shadow:0 2px 6px #000}
+.goal .bar{height:30px;border:3px solid #e8a928;border-radius:18px;background:#0008;overflow:hidden;margin-top:6px}
+.goal .fill{height:100%;width:0;background:linear-gradient(90deg,#b8791a,#ffd36a);transition:width 1s}
+.cta{color:#ffd36a;font-size:44px;margin-top:16px;text-shadow:0 3px 8px #000;letter-spacing:1px}
+.rank{position:absolute;left:24px;top:600px;width:330px;background:#000a;border:2px solid #e8a928;border-radius:14px;padding:12px 16px;color:#fff}
+.rank h3{margin:0 0 6px;color:#e8a928;font-weight:400;font-size:34px;letter-spacing:2px}
+.rank div{font-size:30px;display:flex;justify-content:space-between;gap:10px;white-space:nowrap}
+.rank span.n{overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.apoio{position:absolute;left:0;right:0;top:1180px;text-align:center;color:#fff;font-size:42px;text-shadow:0 3px 8px #000}
+#conto{position:absolute;left:0;right:0;top:470px;text-align:center;opacity:0;transition:opacity .6s}
+#conto b{display:inline-block;background:#000c;border:3px solid #e8a928;border-radius:16px;color:#ffd36a;font-weight:400;font-size:56px;padding:10px 30px;letter-spacing:2px}
+#debug{position:absolute;left:10px;bottom:10px;width:1060px;max-height:300px;overflow:auto;background:#000c;color:#0f0;font:20px monospace;display:none;z-index:9}
+</style></head><body>
+<div id="stage">
+<video id="espera" src="espera.mp4" muted loop autoplay playsinline></video>
+<video id="fala" src="fala.mp4" muted loop playsinline></video>
+<div class="topbar">
+ <div class="t1">GUARDIÃO DO ARQUIVO</div>
+ <div class="t2" id="t2">CONTO DE HOJE: A PORTA QUE NÃO ABRIA</div>
+ <div class="goal"><div class="lab"><span>META DE SEGUIDORES</span><span id="gtxt">0 / 100</span></div><div class="bar"><div class="fill" id="gfill"></div></div></div>
+ <div class="cta">⭐ DOE UMA ESTRELA E OUÇA UM CONTO ⭐</div>
+</div>
+<div id="conto"><b id="contoTxt"></b></div>
+<div class="rank"><h3>TOP ESTRELAS</h3><div id="rk"></div></div>
+<div class="apoio">Seu apoio ajuda muito ⭐</div>
+<div id="debug"></div>
+</div>
+<audio id="aud"></audio>
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script>
+const Q=new URLSearchParams(location.search);
+const GOAL=+(Q.get('meta')||100);
+let followers=+(localStorage.getItem('gd_followers')||Q.get('seguidores')||0);
+if(Q.get('seguidores')) followers=+Q.get('seguidores');
+let rank=JSON.parse(localStorage.getItem('gd_rank')||'{}');
+let contos=[], fila=[], tocando=false;
+const $=id=>document.getElementById(id);
+function fit(){const s=Math.min(innerWidth/1080,innerHeight/1920);$('stage').style.transform='scale('+s+')'}
+addEventListener('resize',fit);fit();
+function log(...a){if(Q.get('debug')){$('debug').style.display='block';$('debug').innerHTML+=a.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ')+'<br>';$('debug').scrollTop=1e9}}
+function drawGoal(){$('gtxt').textContent=followers+' / '+GOAL;$('gfill').style.width=Math.min(100,followers/GOAL*100)+'%';localStorage.setItem('gd_followers',followers)}
+function drawRank(){const a=Object.entries(rank).sort((x,y)=>y[1]-x[1]).slice(0,3);$('rk').innerHTML=a.length?a.map(([n,s],i)=>`<div><span class="n">${i+1}. ${n.replace(/[<>&]/g,'')}</span><span>${s}⭐</span></div>`).join(''):'<div>seja o primeiro</div>'}
+drawGoal();drawRank();
+fetch('contos.json').then(r=>r.json()).then(j=>{contos=j});
+function proximoConto(){
+  let usados=JSON.parse(localStorage.getItem('gd_usados')||'[]');
+  let livres=contos.filter(c=>!usados.includes(c.n));
+  if(!livres.length){usados=[];livres=contos}
+  const c=livres[Math.floor(Math.random()*livres.length)];
+  usados.push(c.n);localStorage.setItem('gd_usados',JSON.stringify(usados));return c;
+}
+async function tocar(ev){
+  tocando=true;
+  const c=proximoConto();
+  $('contoTxt').textContent='CONTO PARA '+ev.nome.toUpperCase();
+  const a=$('aud');a.src=c.audio;
+  await new Promise(r=>{a.oncanplaythrough=r;a.onerror=r;a.load()});
+  $('fala').currentTime=0;$('fala').play();
+  $('fala').style.opacity=1;$('conto').style.opacity=1;
+  try{await a.play()}catch(e){log('autoplay bloqueado',String(e))}
+  await new Promise(r=>{a.onended=r;a.onerror=r});
+  $('fala').style.opacity=0;$('conto').style.opacity=0;
+  setTimeout(()=>{$('fala').pause();tocando=false;proxima()},1500);
+}
+function proxima(){if(!tocando&&fila.length)tocar(fila.shift())}
+function estrela(nome,qtd){
+  nome=(nome||'Alguém').toString().slice(0,24);qtd=Math.max(1,+qtd||1);
+  rank[nome]=(rank[nome]||0)+qtd;localStorage.setItem('gd_rank',JSON.stringify(rank));drawRank();
+  fila.push({nome,qtd});proxima();
+}
+function seguidor(){followers++;drawGoal()}
+// ---- eventos do Streamlabs ----
+function tratar(e){
+  log('evento',e);
+  if(!e||!e.message)return;
+  const m=Array.isArray(e.message)?e.message:[e.message];
+  const t=(e.type||'').toLowerCase();
+  m.forEach(x=>{
+    if(['stars','star','support','facebook_stars','fan_support'].includes(t)) estrela(x.name||x.from||x.username,x.amount||x.stars||x.count);
+    else if(t==='follow'||t==='like'&&false) seguidor();
+  });
+}
+const TOKEN=Q.get('token');
+if(TOKEN&&window.io){
+  const s=io('https://sockets.streamlabs.com?token='+TOKEN,{transports:['websocket']});
+  s.on('connect',()=>log('conectado ao Streamlabs'));
+  s.on('event',tratar);
+}
+addEventListener('message',ev=>{if(ev.data&&ev.data.gdEvent)tratar(ev.data.gdEvent)});
+// testes pelo teclado: E = estrela de teste, F = +1 seguidor
+addEventListener('keydown',k=>{
+  if(k.key==='e'||k.key==='E')estrela(['Maria','João','Ana','Pedro'][Math.floor(Math.random()*4)],1+Math.floor(Math.random()*5));
+  if(k.key==='f'||k.key==='F')seguidor();
+});
+if(Q.get('teste'))setTimeout(()=>estrela('Teste',3),2500);
+</script></body></html>
