@@ -17,7 +17,7 @@ video{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover
 .cta{color:#ffd36a;font-size:44px;margin-top:16px;text-shadow:0 3px 8px #000;letter-spacing:1px}
 .rank{position:absolute;left:24px;top:1040px;width:330px;background:#000a;border:2px solid #e8a928;border-radius:14px;padding:12px 16px;color:#fff}
 .rank h3{margin:0 0 6px;color:#e8a928;font-weight:400;font-size:34px;letter-spacing:2px}
-.rank div{font-size:30px;display:flex;justify-content:space-between;gap:10px;white-space:nowrap}
+.rank #rk{display:block}.rank #rk>div{font-size:30px;display:flex;justify-content:space-between;gap:10px;white-space:nowrap;margin-top:4px}
 .rank span.n{overflow:hidden;text-overflow:ellipsis;max-width:200px}
 .apoio{position:absolute;left:0;right:0;top:1262px;text-align:center;color:#fff;font-size:64px;text-shadow:0 3px 8px #000}
 #conto{position:absolute;left:0;right:0;top:300px;text-align:center;opacity:0;transition:opacity .6s}
@@ -68,7 +68,10 @@ async function tocar(ev){
   await new Promise(r=>{a.oncanplaythrough=r;a.onerror=r;a.load()});
   $('fala').currentTime=0;$('fala').play();
   $('fala').style.opacity=1;$('conto').style.opacity=1;
-  try{await a.play()}catch(e){log('autoplay bloqueado',String(e))}
+  try{await a.play()}catch(e){log('autoplay bloqueado',String(e));
+    $('contoTxt').textContent='CLIQUE NA PÁGINA PARA OUVIR';
+    await new Promise(r=>{const f=()=>{removeEventListener('click',f);removeEventListener('keydown',f);r()};addEventListener('click',f);addEventListener('keydown',f)});
+    $('contoTxt').textContent='CONTO PARA '+ev.nome.toUpperCase();a.currentTime=0;try{await a.play()}catch(_){}}
   await new Promise(r=>{a.onended=r;a.onerror=r});
   $('fala').style.opacity=0;$('conto').style.opacity=0;
   setTimeout(()=>{$('fala').pause();tocando=false;proxima()},1500);
