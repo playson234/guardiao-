@@ -4,49 +4,53 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;background:#000;overflow:hidden}
-#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;background:#05080c;font-family:'Anton','Impact',sans-serif}
-video{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover;transition:opacity .8s}
-#fala{opacity:0}
-.topbar{position:absolute;left:0;right:0;top:0;padding:34px 40px 22px;background:linear-gradient(#000e,#000b 70%,#0000);text-align:center}
-.t1{color:#e8a928;font-size:92px;letter-spacing:3px;line-height:1;text-shadow:0 4px 10px #000}
-.t2{color:#fff;font:700 34px 'DejaVu Serif',Georgia,serif;margin-top:10px;text-shadow:0 3px 8px #000}
-.goal{margin:20px auto 0;width:900px}
-.goal .lab{display:flex;justify-content:space-between;color:#fff;font-size:34px;letter-spacing:1px;text-shadow:0 2px 6px #000}
-.goal .bar{height:30px;border:3px solid #e8a928;border-radius:18px;background:#0008;overflow:hidden;margin-top:6px}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#05080c;font-family:'Anton','Impact',sans-serif;overflow:hidden}
+.v{position:absolute;object-fit:cover;transition:opacity .8s}
+.bgv{left:0;top:-1166px;width:1920px;height:3413px;filter:blur(28px) brightness(.5)}
+.fgbox{position:absolute;left:420px;top:0;width:1080px;height:1080px;overflow:hidden}
+.fgv{left:0;top:-330px;width:1080px;height:1920px}
+.fala{opacity:0}
+.left{position:absolute;left:36px;top:50px;width:350px}
+.goal .lab{display:flex;justify-content:space-between;color:#fff;font-size:36px;letter-spacing:1px;text-shadow:0 2px 6px #000}
+.goal .bar{height:30px;border:3px solid #e8a928;border-radius:18px;background:#0008;overflow:hidden;margin-top:8px}
 .goal .fill{height:100%;width:0;background:linear-gradient(90deg,#b8791a,#ffd36a);transition:width 1s}
-.cta{color:#ffd36a;font-size:44px;margin-top:16px;text-shadow:0 3px 8px #000;letter-spacing:1px}
-.rank{position:absolute;left:24px;top:1040px;width:330px;background:#000a;border:2px solid #e8a928;border-radius:14px;padding:12px 16px;color:#fff}
-.rank h3{margin:0 0 6px;color:#e8a928;font-weight:400;font-size:34px;letter-spacing:2px}
-.rank #rk{display:block}.rank #rk>div{font-size:30px;display:flex;justify-content:space-between;gap:10px;white-space:nowrap;margin-top:4px}
-.rank span.n{overflow:hidden;text-overflow:ellipsis;max-width:200px}
-.apoio{position:absolute;left:0;right:0;top:1262px;text-align:center;color:#fff;font-size:64px;text-shadow:0 3px 8px #000}
-#conto{position:absolute;left:0;right:0;top:300px;text-align:center;opacity:0;transition:opacity .6s}
-#conto b{display:inline-block;background:#000c;border:3px solid #e8a928;border-radius:16px;color:#ffd36a;font-weight:400;font-size:56px;padding:10px 30px;letter-spacing:2px}
-#debug{position:absolute;left:10px;bottom:10px;width:1060px;max-height:300px;overflow:auto;background:#000c;color:#0f0;font:20px monospace;display:none;z-index:9}
+.rank{position:absolute;left:36px;top:640px;width:350px;box-sizing:border-box;background:#000b;border:3px solid #e8a928;border-radius:14px;padding:14px 18px;color:#fff}
+.rank h3{margin:0 0 8px;color:#e8a928;font-weight:400;font-size:40px;letter-spacing:2px}
+.rank #rk{display:block}.rank #rk>div{font-size:34px;display:flex;justify-content:space-between;gap:10px;white-space:nowrap;margin-top:6px}
+.rank span.n{overflow:hidden;text-overflow:ellipsis;max-width:210px}
+.right{position:absolute;left:1520px;width:380px;text-align:center}
+.cta{top:200px;color:#ffd36a;font-size:56px;line-height:1.2;text-shadow:0 3px 8px #000;letter-spacing:1px}
+#conto{top:520px;opacity:0;transition:opacity .6s}
+#conto b{display:inline-block;background:#000c;border:3px solid #e8a928;border-radius:16px;color:#ffd36a;font-weight:400;font-size:52px;padding:12px 20px;letter-spacing:2px;line-height:1.2}
+.apoio{top:800px;color:#fff;font-size:60px;text-shadow:0 3px 8px #000;line-height:1.2}
+#debug{position:absolute;left:10px;bottom:10px;width:1060px;max-height:200px;overflow:auto;background:#000c;color:#0f0;font:18px monospace;display:none;z-index:9}
 </style></head><body>
 <div id="stage">
-<video id="espera" src="espera.mp4" muted loop autoplay playsinline></video>
-<video id="fala" src="fala.mp4" muted loop playsinline></video>
-<div class="topbar">
- <div class="goal"><div class="lab"><span>META DE SEGUIDORES</span><span id="gtxt">0 / 100</span></div><div class="bar"><div class="fill" id="gfill"></div></div></div>
- <div class="cta">⭐ DOE UMA ESTRELA E OUÇA UM CONTO ⭐</div>
+<video class="v bgv" id="bg1" src="espera.mp4" muted loop autoplay playsinline></video>
+<video class="v bgv fala" id="bg2" src="fala.mp4" muted loop playsinline></video>
+<div class="fgbox">
+ <video class="v fgv" id="espera" src="espera.mp4" muted loop autoplay playsinline></video>
+ <video class="v fgv fala" id="fala" src="fala.mp4" muted loop playsinline></video>
 </div>
-<div id="conto"><b id="contoTxt"></b></div>
+<div class="left"><div class="goal"><div class="lab"><span>SEGUIDORES</span><span id="gtxt">0 / 100</span></div><div class="bar"><div class="fill" id="gfill"></div></div></div></div>
 <div class="rank"><h3>TOP ESTRELAS</h3><div id="rk"></div></div>
-<div class="apoio">Seu apoio ajuda muito ⭐</div>
+<div class="right cta">⭐ DOE UMA ESTRELA<br>E OUÇA UM CONTO ⭐</div>
+<div class="right" id="conto"><b id="contoTxt"></b></div>
+<div class="right apoio">Seu apoio<br>ajuda muito ⭐</div>
 <div id="debug"></div>
 </div>
 <audio id="aud"></audio>
 <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
 <script>
 const Q=new URLSearchParams(location.search);
+if(Q.get('zerar')){['gd_rank','gd_usados','gd_followers'].forEach(k=>localStorage.removeItem(k))}
 const GOAL=+(Q.get('meta')||100);
 let followers=+(localStorage.getItem('gd_followers')||Q.get('seguidores')||0);
 if(Q.get('seguidores')) followers=+Q.get('seguidores');
 let rank=JSON.parse(localStorage.getItem('gd_rank')||'{}');
 let contos=[], fila=[], tocando=false;
 const $=id=>document.getElementById(id);
-function fit(){const s=Math.min(innerWidth/1080,innerHeight/1920);$('stage').style.transform='scale('+s+')'}
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform='scale('+s+')'}
 addEventListener('resize',fit);fit();
 function log(...a){if(Q.get('debug')){$('debug').style.display='block';$('debug').innerHTML+=a.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ')+'<br>';$('debug').scrollTop=1e9}}
 function drawGoal(){$('gtxt').textContent=followers+' / '+GOAL;$('gfill').style.width=Math.min(100,followers/GOAL*100)+'%';localStorage.setItem('gd_followers',followers)}
@@ -66,15 +70,15 @@ async function tocar(ev){
   $('contoTxt').textContent='CONTO PARA '+ev.nome.toUpperCase();
   const a=$('aud');a.src=c.audio;
   await new Promise(r=>{a.oncanplaythrough=r;a.onerror=r;a.load()});
-  $('fala').currentTime=0;$('fala').play();
-  $('fala').style.opacity=1;$('conto').style.opacity=1;
+  ['fala','bg2'].forEach(i=>{$(i).currentTime=0;$(i).play();$(i).style.opacity=1});
+  $('conto').style.opacity=1;
   try{await a.play()}catch(e){log('autoplay bloqueado',String(e));
     $('contoTxt').textContent='CLIQUE NA PÁGINA PARA OUVIR';
     await new Promise(r=>{const f=()=>{removeEventListener('click',f);removeEventListener('keydown',f);r()};addEventListener('click',f);addEventListener('keydown',f)});
     $('contoTxt').textContent='CONTO PARA '+ev.nome.toUpperCase();a.currentTime=0;try{await a.play()}catch(_){}}
   await new Promise(r=>{a.onended=r;a.onerror=r});
-  $('fala').style.opacity=0;$('conto').style.opacity=0;
-  setTimeout(()=>{$('fala').pause();tocando=false;proxima()},1500);
+  ['fala','bg2'].forEach(i=>$(i).style.opacity=0);$('conto').style.opacity=0;
+  setTimeout(()=>{$('fala').pause();$('bg2').pause();tocando=false;proxima()},1500);
 }
 function proxima(){if(!tocando&&fila.length)tocar(fila.shift())}
 function estrela(nome,qtd){
