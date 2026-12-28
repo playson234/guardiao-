@@ -24,7 +24,7 @@ html,body{margin:0;background:#000;overflow:hidden}
 #conto b{display:inline-block;background:#000c;border:3px solid #e8a928;border-radius:16px;color:#ffd36a;font-weight:400;font-size:52px;padding:12px 20px;letter-spacing:2px;line-height:1.2}
 .apoio{top:800px;color:#fff;font-size:60px;text-shadow:0 3px 8px #000;line-height:1.2}
 #debug{position:absolute;left:10px;bottom:10px;width:1060px;max-height:200px;overflow:auto;background:#000c;color:#0f0;font:18px monospace;display:none;z-index:9}
-</style></head><body>
+.st{display:inline-block;font-weight:inherit;animation:pisca 0.9s ease-in-out infinite}@keyframes pisca{0%,100%{opacity:1;transform:scale(1.15);filter:drop-shadow(0 0 10px gold)}50%{opacity:.15;transform:scale(.8);filter:none}}</style></head><body>
 <div id="stage">
 <video class="v bgv" id="bg1" src="espera.mp4" muted loop autoplay playsinline></video>
 <video class="v bgv fala" id="bg2" src="fala.mp4" muted loop playsinline></video>
@@ -34,9 +34,9 @@ html,body{margin:0;background:#000;overflow:hidden}
 </div>
 <div class="left"><div class="goal"><div class="lab"><span>SEGUIDORES</span><span id="gtxt">0 / 100</span></div><div class="bar"><div class="fill" id="gfill"></div></div></div></div>
 <div class="rank"><h3>TOP ESTRELAS</h3><div id="rk"></div></div>
-<div class="right cta">⭐ DOE UMA ESTRELA<br>E OUÇA UM CONTO ⭐</div>
+<div class="right cta"><b class="st">⭐</b> DOE UMA ESTRELA<br>E OUÇA UM CONTO <b class="st">⭐</b></div>
 <div class="right" id="conto"><b id="contoTxt"></b></div>
-<div class="right apoio">Seu apoio<br>ajuda muito ⭐</div>
+<div class="right apoio">Seu apoio<br>ajuda muito <b class="st">⭐</b></div>
 <div id="debug"></div>
 </div>
 <audio id="aud"></audio>
@@ -54,7 +54,7 @@ function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);$('stage').sty
 addEventListener('resize',fit);fit();
 function log(...a){if(Q.get('debug')){$('debug').style.display='block';$('debug').innerHTML+=a.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ')+'<br>';$('debug').scrollTop=1e9}}
 function drawGoal(){$('gtxt').textContent=followers+' / '+GOAL;$('gfill').style.width=Math.min(100,followers/GOAL*100)+'%';localStorage.setItem('gd_followers',followers)}
-function drawRank(){const a=Object.entries(rank).sort((x,y)=>y[1]-x[1]).slice(0,3);$('rk').innerHTML=a.length?a.map(([n,s],i)=>`<div><span class="n">${i+1}. ${n.replace(/[<>&]/g,'')}</span><span>${s}⭐</span></div>`).join(''):'<div>seja o primeiro</div>'}
+function drawRank(){const a=Object.entries(rank).sort((x,y)=>y[1]-x[1]).slice(0,3);$('rk').innerHTML=a.length?a.map(([n,s],i)=>`<div><span class="n">${i+1}. ${n.replace(/[<>&]/g,'')}</span><span>${s}<b class="st">⭐</b></span></div>`).join(''):'<div>seja o primeiro</div>'}
 drawGoal();drawRank();
 fetch('contos.json').then(r=>r.json()).then(j=>{contos=j});
 function proximoConto(){
@@ -64,23 +64,71 @@ function proximoConto(){
   const c=livres[Math.floor(Math.random()*livres.length)];
   usados.push(c.n);localStorage.setItem('gd_usados',JSON.stringify(usados));return c;
 }
-async function tocar(ev){
+async function falar(src,label){
   tocando=true;
-  const c=proximoConto();
-  $('contoTxt').textContent='CONTO PARA '+ev.nome.toUpperCase();
-  const a=$('aud');a.src=c.audio;
+  $('contoTxt').textContent=label;
+  const lista=Array.isArray(src)?src.slice():[src];
+  const a=$('aud');a.src=lista.shift();
   await new Promise(r=>{a.oncanplaythrough=r;a.onerror=r;a.load()});
   ['fala','bg2'].forEach(i=>{$(i).currentTime=0;$(i).play();$(i).style.opacity=1});
   $('conto').style.opacity=1;
   try{await a.play()}catch(e){log('autoplay bloqueado',String(e));
     $('contoTxt').textContent='CLIQUE NA PÁGINA PARA OUVIR';
     await new Promise(r=>{const f=()=>{removeEventListener('click',f);removeEventListener('keydown',f);r()};addEventListener('click',f);addEventListener('keydown',f)});
-    $('contoTxt').textContent='CONTO PARA '+ev.nome.toUpperCase();a.currentTime=0;try{await a.play()}catch(_){}}
+    $('contoTxt').textContent=label;a.currentTime=0;try{await a.play()}catch(_){}}
   await new Promise(r=>{a.onended=r;a.onerror=r});
+  while(lista.length){a.src=lista.shift();await new Promise(r=>{a.oncanplaythrough=r;a.onerror=r;a.load()});try{await a.play()}catch(_){}await new Promise(r=>{a.onended=r;a.onerror=r})}
   ['fala','bg2'].forEach(i=>$(i).style.opacity=0);$('conto').style.opacity=0;
-  setTimeout(()=>{$('fala').pause();$('bg2').pause();tocando=false;proxima()},1500);
+  await new Promise(r=>setTimeout(r,1500));
+  $('fala').pause();$('bg2').pause();tocando=false;
 }
-function proxima(){if(!tocando&&fila.length)tocar(fila.shift())}
+async function tocar(ev){
+  const c=proximoConto();
+  await falar(c.audio,'CONTO PARA '+ev.nome.toUpperCase());
+  proxima();
+}
+// ---- vida própria: saudação, conto grátis, convite ----
+const SAUD={noite:['s-noite1.mp3','s-noite2.mp3'],tarde:['s-tarde1.mp3','s-tarde2.mp3'],dia:['s-dia1.mp3','s-dia2.mp3']};
+function periodo(){const h=new Date().getHours();return h>=5&&h<12?'dia':h>=12&&h<18?'tarde':'noite'}
+const PER_TXT={dia:'BOM DIA',tarde:'BOA TARDE',noite:'BOA NOITE'};
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+let NOMES={};
+fetch('nomes.json').then(r=>r.json()).then(j=>{NOMES=j}).catch(()=>{});
+const GPRE={noite:'n-gnoite.mp3',tarde:'n-gtarde.mp3',dia:'n-gdia.mp3'};
+function norm(x){return (x||'').toString().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'')}
+async function saudacao(nome,arq){
+  if(tocando)return;
+  const p=periodo();
+  if(nome&&arq)await falar([GPRE[p],arq],PER_TXT[p]+', '+nome.toUpperCase());
+  else await falar(pick(SAUD[p]),PER_TXT[p]+', QUEM CHEGOU');
+}
+async function contoLivre(){
+  if(tocando)return;
+  const c=proximoConto();
+  await falar(c.audio,'CONTO DO ARQUIVO');
+}
+let passo=0;
+async function ciclo(){
+  if(tocando||fila.length||!contos.length)return;
+  const k=passo++%4;
+  if(k===0){await saudacao();if(!fila.length)await contoLivre()}
+  else if(k===1){await falar('s-estrela.mp3','MANDE UMA ESTRELA')}
+  else if(k===2){await contoLivre()}
+  else {await saudacao();}
+  proxima();
+}
+setTimeout(ciclo,4000);
+setInterval(ciclo,Q.get('ciclo')?+Q.get('ciclo')*1000:90000);
+// boas-vindas por comentário (se o Facebook entregar o evento): 1 por nome, no máximo 1 a cada 45 s
+const saudados=new Set();let ultimaSaud=0;
+function boasVindas(nome){
+  nome=(nome||'').toString().trim();const primeiro=nome.split(/\s+/)[0];const k=norm(primeiro);
+  const arq=NOMES[k];if(!arq||saudados.has(k))return;   // só cumprimenta se o nome tiver áudio
+  if(Date.now()-ultimaSaud<45000)return;
+  saudados.add(k);ultimaSaud=Date.now();
+  fila.push({saud:primeiro.slice(0,20),arq});proxima();
+}
+function proxima(){if(tocando||!fila.length)return;const e=fila.shift();if(e.saud){saudacao(e.saud,e.arq).then(proxima)}else tocar(e)}
 function estrela(nome,qtd){
   nome=(nome||'Alguém').toString().slice(0,24);qtd=Math.max(1,+qtd||1);
   rank[nome]=(rank[nome]||0)+qtd;localStorage.setItem('gd_rank',JSON.stringify(rank));drawRank();
@@ -96,6 +144,7 @@ function tratar(e){
   m.forEach(x=>{
     if(['stars','star','support','facebook_stars','fan_support'].includes(t)) estrela(x.name||x.from||x.username,x.amount||x.stars||x.count);
     else if(t==='follow'||t==='like'&&false) seguidor();
+    else if(['comment','chat','message','chatmessage'].includes(t)) boasVindas(x.name||x.from||x.username);
   });
 }
 const TOKEN=Q.get('token');
