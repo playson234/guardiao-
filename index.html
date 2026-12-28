@@ -108,17 +108,16 @@ async function contoLivre(){
   await falar(c.audio,'CONTO DO ARQUIVO');
 }
 let passo=0;
+const dorme=ms=>new Promise(r=>setTimeout(r,ms));
 async function ciclo(){
   if(tocando||fila.length||!contos.length)return;
-  const k=passo++%4;
-  if(k===0){await saudacao();if(!fila.length)await contoLivre()}
-  else if(k===1){await falar('s-estrela.mp3','MANDE UMA ESTRELA')}
-  else if(k===2){await contoLivre()}
-  else {await saudacao();}
+  passo++;
+  if(passo%5===0){await falar('s-estrela.mp3','MANDE UMA ESTRELA')}
+  else{await contoLivre()}
   proxima();
 }
-setTimeout(ciclo,4000);
-setInterval(ciclo,Q.get('ciclo')?+Q.get('ciclo')*1000:90000);
+// um conto novo, 10 s depois do anterior terminar (mude com ?ciclo=SEGUNDOS)
+(async()=>{await dorme(4000);while(true){try{await ciclo()}catch(e){log('erro ciclo',String(e))}await dorme((Q.get('ciclo')!==null&&Q.get('ciclo')!==''?+Q.get('ciclo'):10)*1000)}})();
 // boas-vindas por comentário (se o Facebook entregar o evento): 1 por nome, no máximo 1 a cada 45 s
 const saudados=new Set();let ultimaSaud=0;
 function boasVindas(nome){
